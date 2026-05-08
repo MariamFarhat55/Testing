@@ -85,9 +85,9 @@ export function HeroContent({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.6 }}
-          className="mx-auto max-w-2xl text-xl leading-9 text-zinc-600 font-medium md:text-base md:leading-8"
+          className="mx-auto max-w-3xl text-xl leading-9 text-zinc-600 font-medium md:text-base md:leading-8"
         >
-          لجميع المراحل الدراسية وفق مناهج وزارة التعليم للطلاب والطالبات
+          مكتبة رقمية متكاملة تقدم أحدث الملفات التعليمية لجميع المراحل الدراسية وفق مناهج وزارة التعليم. منصة مصممة خصيصاً لتيسير عمل المعلمين، وتوفير بيئة تفاعلية داعمة لنجاح الطلاب والطالبات.
         </motion.p>
       </div>
 
