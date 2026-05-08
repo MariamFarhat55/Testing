@@ -125,10 +125,7 @@ export async function fetchExternalWorksheets(): Promise<ExternalWorksheet[]> {
         const grade = gradeRaw;
         const subject = subjectRaw;
 
-        let semester = "الفصل الدراسي الأول";
-        if (node.name.includes("ف2") || node.name.includes("ثاني")) {
-            semester = "الفصل الدراسي الثاني";
-        }
+        let semester = "الفصل الدراسي الثاني";
 
         const externalId = Buffer.from(node.url).toString("base64url");
         const id = createExternalWorksheetRouteId(externalId);
