@@ -196,7 +196,7 @@ export default async function Page() {
           <div className="pointer-events-none absolute -right-20 top-8 h-52 w-52 rounded-full bg-orange-200/30 blur-3xl" />
           <div className="pointer-events-none absolute -left-20 bottom-0 h-56 w-56 rounded-full bg-sky-200/30 blur-3xl" />
 
-          <div className="relative grid grid-cols-[1.15fr_0.85fr] items-center gap-8 md:grid-cols-1 md:gap-6">
+          <div className="relative flex flex-col items-center justify-center py-8">
             <HeroContent 
               isAuthenticated={isAuthenticated} 
               dashboardHref={dashboardHref} 

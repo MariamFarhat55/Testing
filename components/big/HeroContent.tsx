@@ -47,12 +47,12 @@ export function HeroContent({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col items-center justify-center space-y-6 text-center mx-auto max-w-5xl">
       <motion.div 
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center justify-center gap-2"
       >
         <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-3 py-1 text-xs font-extrabold text-orange-700 shadow-sm">
           <Sparkles className="h-3.5 w-3.5 animate-pulse" />
@@ -85,9 +85,9 @@ export function HeroContent({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.6 }}
-          className="max-w-3xl text-xl leading-9 text-zinc-700 font-medium md:text-base md:leading-8 bg-gradient-to-r from-zinc-800 to-zinc-500 bg-clip-text text-transparent"
+          className="mx-auto max-w-2xl text-xl leading-9 text-zinc-600 font-medium md:text-base md:leading-8"
         >
-          لجميع المراحل الدراسية وفق مناهج وزارة التعليم والطالبات والطلاب
+          لجميع المراحل الدراسية وفق مناهج وزارة التعليم للطلاب والطالبات
         </motion.p>
       </div>
 
@@ -95,7 +95,7 @@ export function HeroContent({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.2, duration: 0.6 }}
-        className="flex flex-wrap items-center gap-4 pt-2"
+        className="flex flex-wrap items-center justify-center gap-4 pt-4"
       >
         {!isAuthenticated ? (
           <Link
