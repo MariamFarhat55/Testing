@@ -1,0 +1,560 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+}
+
+enum ReportEntityType {
+  ARTICLE
+  QUIZ
+  WORKSHEET
+  GAME
+}
+
+enum BookAdminAction {
+  STATUS_CHANGED
+  SOFT_DELETED
+  RESTORED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum AssignmentType {
+  MANUAL
+  PDF
+}
+
+enum StudentActivityType {
+  LOGIN
+  VIEW_LESSON
+  VIEW_BOOK
+  VIEW_PAPER
+  TAKE_QUIZ
+  SUBMIT_ASSIGNMENT
+  OTHER
+}
+
+enum CalendarEventKind {
+  EXAM
+  EVENT
+}
+
+enum CalendarEventCategory {
+  EXAM
+  ASSIGNMENT
+  LECTURE
+  QUIZ
+  EVENT
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  name            String
+  email           String    @unique
+  passwordHash    String
+  sessionVersion  Int       @default(0)
+  role            Role      @default(STUDENT)
+  grade           String?
+  pendingApproval Boolean   @default(false)
+  teacherSubject  String?
+  whatsappNumber  String?
+  avatarUrl       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  articles          Article[]
+  reports           Report[]
+  authoredQuizzes   Quiz[]             @relation("QuizAuthor")
+  quizResults       QuizResult[]
+  quizAttemptLimits QuizAttemptLimit[] @relation("QuizStudentLimit")
+  bookAuditLogs     BookAuditLog[]
+
+  teachingClasses    Class[]             @relation("ClassTeacher")
+  classEnrollments   ClassEnrollment[]
+  studentSubmissions StudentSubmission[]
+  usedClassCodes     ClassJoinCode[]     @relation("UsedByStudent")
+
+  attendanceRecords       AttendanceRecord[]      @relation("StudentAttendance")
+  markedAttendanceRecords AttendanceRecord[]      @relation("TeacherAttendance")
+  activityEvents          StudentActivityEvent[]
+  createdEvents           AcademicCalendarEvent[] @relation("EventCreatedBy")
+
+  studentSession StudentSession?
+  sessionLogs    SessionLog[]
+}
+
+model Book {
+  id        Int            @id @default(autoincrement())
+  title     String
+  slug      String         @unique
+  subject   String
+  stage     String
+  grade     String
+  semester  String
+  fileUrl   String
+  status    ContentStatus  @default(DRAFT)
+  downloads Int            @default(0)
+  views     Int            @default(0)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  deletedAt DateTime?
+  auditLogs BookAuditLog[]
+  classId   Int?
+
+  class Class? @relation("ClassBooks", fields: [classId], references: [id], onDelete: SetNull)
+
+  @@index([stage, grade, subject])
+  @@index([status])
+  @@index([title])
+  @@index([subject])
+  @@index([classId])
+}
+
+model Paper {
+  id        Int           @id @default(autoincrement())
+  title     String
+  slug      String        @unique
+  subject   String
+  stage     String
+  grade     String
+  semester  String
+  fileUrl   String
+  status    ContentStatus @default(DRAFT)
+  downloads Int           @default(0)
+  views     Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+  classId   Int?
+
+  class Class? @relation("ClassPapers", fields: [classId], references: [id], onDelete: SetNull)
+
+  @@index([stage, grade, subject])
+  @@index([status])
+  @@index([title])
+  @@index([subject])
+  @@index([classId])
+}
+
+model BookAuditLog {
+  id        Int             @id @default(autoincrement())
+  bookId    Int
+  actorId   Int?
+  action    BookAdminAction
+  details   Json?
+  createdAt DateTime        @default(now())
+
+  book  Book  @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([bookId, createdAt])
+  @@index([actorId, action, createdAt])
+}
+
+model Article {
+  id        Int           @id @default(autoincrement())
+  authorId  Int?
+  title     String
+  slug      String        @unique
+  content   String        @db.LongText
+  tags      String?       @db.LongText
+  status    ContentStatus @default(DRAFT)
+  views     Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([authorId])
+}
+
+model Report {
+  id           Int              @id @default(autoincrement())
+  reporterId   Int?
+  reporterName String?
+  message      String
+  status       ReportStatus     @default(PENDING)
+  entityType   ReportEntityType
+  entityId     Int
+  entityLabel  String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  reporter User? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([entityType, entityId])
+  @@index([reporterId])
+}
+
+model Quiz {
+  id           Int           @id @default(autoincrement())
+  authorId     Int?
+  title        String
+  slug         String        @unique
+  description  String?
+  timeLimitSec Int?
+  shuffleQ     Boolean       @default(false)
+  shuffleA     Boolean       @default(false)
+  status       ContentStatus @default(DRAFT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+  classId      Int?
+  subject      String?
+  stage        String?
+  grade        String?
+  semester     String?
+  isPdf        Boolean       @default(false)
+  pdfUrl       String?       @db.Text
+  pdfName      String?
+  pdfSize      Int?
+  pdfMimeType  String?
+
+  author        User?              @relation("QuizAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  class         Class?             @relation("ClassQuizzes", fields: [classId], references: [id], onDelete: SetNull)
+  classes       Class[]            @relation("QuizClasses")
+  questions     Question[]
+  results       QuizResult[]
+  attemptLimits QuizAttemptLimit[]
+
+  @@index([status, createdAt])
+  @@index([authorId])
+  @@index([classId])
+}
+
+model Question {
+  id           Int     @id @default(autoincrement())
+  quizId       Int
+  body         String
+  imagePath    String?
+  options      Json
+  correctIndex Int
+  order        Int     @default(0)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId, order])
+}
+
+model QuizResult {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  quizId      Int
+  score       Int
+  total       Int
+  durationSec Int?
+  takenAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId, takenAt])
+  @@index([userId, takenAt])
+}
+
+model QuizAttemptLimit {
+  id          Int      @id @default(autoincrement())
+  quizId      Int
+  studentId   Int
+  maxAttempts Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  quiz    Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student User @relation("QuizStudentLimit", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([quizId, studentId])
+  @@index([studentId])
+}
+
+model BookStage {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model BookGrade {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model BookSemester {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model BookSubject {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model SiteStats {
+  id          Int      @id @default(1)
+  totalVisits Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+model Game {
+  id        Int           @id @default(autoincrement())
+  name      String
+  link      String        @db.Text
+  imagePath String?       @db.Text
+  order     Int           @default(0)
+  status    ContentStatus @default(PUBLISHED)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+
+  @@index([status, order])
+}
+
+model Class {
+  id           Int           @id @default(autoincrement())
+  name         String
+  description  String?       @db.Text
+  teacherId    Int
+  meetingLink  String?       @db.Text
+  status       ContentStatus @default(PUBLISHED)
+  requiresCode Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  teacher         User              @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  enrollments     ClassEnrollment[]
+  recordedLessons RecordedLesson[]
+  assignments     ClassAssignment[]
+  joinCodes       ClassJoinCode[]
+  books           Book[]            @relation("ClassBooks")
+  papers          Paper[]           @relation("ClassPapers")
+  quizzes         Quiz[]            @relation("ClassQuizzes")
+  quizClasses     Quiz[]            @relation("QuizClasses")
+
+  attendanceRecords AttendanceRecord[]
+  activityEvents    StudentActivityEvent[]
+  calendarEvents    AcademicCalendarEvent[]
+
+  @@index([teacherId, status])
+}
+
+model AttendanceRecord {
+  id         Int              @id @default(autoincrement())
+  classId    Int
+  studentId  Int
+  markedById Int?
+  date       DateTime
+  status     AttendanceStatus @default(PRESENT)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  class    Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student  User  @relation("StudentAttendance", fields: [studentId], references: [id], onDelete: Cascade)
+  markedBy User? @relation("TeacherAttendance", fields: [markedById], references: [id], onDelete: SetNull)
+
+  @@unique([classId, studentId, date])
+  @@index([classId, date])
+  @@index([studentId, date])
+  @@index([markedById])
+}
+
+model StudentActivityEvent {
+  id        Int                 @id @default(autoincrement())
+  classId   Int
+  studentId Int
+  type      StudentActivityType
+  points    Int                 @default(1)
+  metadata  Json?
+  createdAt DateTime            @default(now())
+
+  class   Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student User  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([classId, createdAt])
+  @@index([studentId, createdAt])
+  @@index([classId, studentId, createdAt])
+}
+
+model AcademicCalendarEvent {
+  id          Int                   @id @default(autoincrement())
+  classId     Int
+  createdById Int?
+  kind        CalendarEventKind     @default(EVENT)
+  category    CalendarEventCategory @default(EVENT)
+  title       String
+  description String?               @db.Text
+  startAt     DateTime
+  endAt       DateTime?
+  allDay      Boolean               @default(false)
+  location    String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  deletedAt   DateTime?
+
+  class       Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  createdBy   User?        @relation("EventCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  sessionLogs SessionLog[]
+
+  @@index([classId, startAt])
+  @@index([deletedAt])
+  @@index([createdById])
+}
+
+model ClassEnrollment {
+  id                   Int      @id @default(autoincrement())
+  classId              Int
+  studentId            Int
+  status               String   @default("ENROLLED") // ENROLLED, BLOCKED
+  performanceIndicator String?  @db.Text
+  teacherNotes         String?  @db.Text
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  class   Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student User  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, studentId])
+  @@index([studentId])
+}
+
+model ClassJoinCode {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique
+  classId   Int
+  isUsed    Boolean   @default(false)
+  usedById  Int?
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  usedBy User? @relation("UsedByStudent", fields: [usedById], references: [id], onDelete: SetNull)
+  class  Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@index([classId, isUsed])
+}
+
+model RecordedLesson {
+  id          Int       @id @default(autoincrement())
+  classId     Int
+  title       String
+  videoUrl    String    @db.Text
+  description String?   @db.Text
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@index([classId, order])
+}
+
+model ClassAssignment {
+  id           Int            @id @default(autoincrement())
+  classId      Int
+  type         AssignmentType @default(MANUAL)
+  title        String
+  description  String?        @db.Text
+  dueDate      DateTime?
+  fileUrl      String?        @db.Text
+  fileName     String?
+  fileSize     Int?
+  fileMimeType String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  class       Class               @relation(fields: [classId], references: [id], onDelete: Cascade)
+  submissions StudentSubmission[]
+
+  @@index([classId, dueDate])
+}
+
+model StudentSubmission {
+  id           Int      @id @default(autoincrement())
+  assignmentId Int
+  studentId    Int
+  fileUrl      String?  @db.Text
+  grade        String?
+  teacherNotes String?  @db.Text
+  submittedAt  DateTime @default(now())
+
+  assignment ClassAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    User            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@index([studentId])
+}
+
+model StudentSession {
+  id        Int      @id @default(autoincrement())
+  studentId Int      @unique
+  total     Int
+  remaining Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model SessionLog {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  eventId   Int?
+  action    String   @default("CONSUME") // ASSIGN, CONSUME
+  amount    Int      @default(1)
+  notes     String?
+  createdAt DateTime @default(now())
+
+  student User                   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  event   AcademicCalendarEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([eventId])
+}
+
+model ExternalWorksheetStats {
+  id               Int      @id @default(autoincrement())
+  externalKey      String   @unique
+  externalId       String   @db.Text
+  views            Int      @default(0)
+  downloads        Int      @default(0)
+  status           String?
+  titleOverride    String?
+  stageOverride    String?
+  gradeOverride    String?
+  subjectOverride  String?
+  semesterOverride String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

@@ -1,0 +1,2 @@
+ALTER TABLE `User`
+  ADD COLUMN `whatsappNumber` VARCHAR(191) NULL;
