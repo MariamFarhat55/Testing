@@ -1,0 +1,17 @@
+DATABASE_URL="mysql://3CG83pZzUKZpou8.root:6NBELrUl1A2r2nYB@gateway01.us-east-1.prod.aws.tidbcloud.com:4000/library?sslaccept=strict&connect_timeout=30"
+AUTH_SECRET="replace-with-a-long-random-secret"
+AUTH_URL="http://localhost:3000"
+ADMIN_EMAIL="admin@example.com"
+ADMIN_PASSWORD="Admin123@"
+TEACHER_EMAIL="teacher@example.com"
+TEACHER_PASSWORD="Teacher123@"
+STUDENT_EMAIL="student@example.com"
+STUDENT_PASSWORD="Student123@"
+BLOB_READ_WRITE_TOKEN="vercel_blob_rw_ZQbGpIzMXYI9Pxub_tMZMfKeeCI7jfYqhCqegWJLK0RErfQ"
+
+# Cloudflare R2
+R2_ACCOUNT_ID="b331c733ffedd81e16600e0b04e2dd7b"
+R2_ACCESS_KEY_ID="f38f4536bf8903ece2730a6d4d0320bb"
+R2_SECRET_ACCESS_KEY="dcb12f70b19d9c70842162777a92061d6123402ed3f9b0280028f4d8d9507895"
+R2_BUCKET_NAME="library-storage"
+R2_PUBLIC_URL="https://pub-218d4300adaf408e89658fdf0179d42a.r2.dev"

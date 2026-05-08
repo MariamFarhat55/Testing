@@ -19,6 +19,7 @@ import {
 import { FaTelegram } from "react-icons/fa6";
 
 import Stats from "@/components/big/Stats";
+import { HeroContent } from "@/components/big/HeroContent";
 import { getOptionalSession } from "@/lib/auth-guards";
 import {
   buildPublishedArticleHref,
@@ -196,49 +197,11 @@ export default async function Page() {
           <div className="pointer-events-none absolute -left-20 bottom-0 h-56 w-56 rounded-full bg-sky-200/30 blur-3xl" />
 
           <div className="relative grid grid-cols-[1.15fr_0.85fr] items-center gap-8 md:grid-cols-1 md:gap-6">
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-3 py-1 text-xs font-extrabold text-orange-700">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  منصة تعليمية أكثر وضوحاً وجاذبية
-                </span>
-                <span className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-bold text-white">
-                  للمعلم والطالب
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <h1 className="max-w-4xl text-5xl font-black leading-[1.25] text-zinc-950 md:text-3xl md:leading-[1.45]">
-                  أفضل مكتبة تعليمية عربية شاملة
-                </h1>
-
-                <p className="max-w-3xl text-lg leading-8 text-zinc-700 md:text-sm md:leading-7">
-                  اكتشف الكتب الدراسية والمقالات التعليمية والاختبارات التفاعلية
-                  وأوراق العمل ضمن تجربة واحدة منظمة، سريعة، ومناسبة للاستخدام
-                  اليومي داخل الصف وخارجه.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                {!isAuthenticated ? (
-                  <Link
-                    href="#paths"
-                    className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-extrabold text-white transition-colors hover:bg-zinc-800"
-                  >
-                    ابدأ جولتك في المنصة
-                    <ArrowLeft className="h-4 w-4" />
-                  </Link>
-                ) : null}
-                <Link
-                  href={dashboardHref}
-                  className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white/90 px-5 py-3 text-sm font-extrabold text-zinc-700 transition-colors hover:bg-white"
-                >
-                  الدخول إلى {dashboardLabel}
-                </Link>
-              </div>
-            </div>
-
-            
+            <HeroContent 
+              isAuthenticated={isAuthenticated} 
+              dashboardHref={dashboardHref} 
+              dashboardLabel={dashboardLabel} 
+            />
           </div>
         </section>
       </section>
