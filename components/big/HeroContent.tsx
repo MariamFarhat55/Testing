@@ -15,7 +15,7 @@ export function HeroContent({
   dashboardHref,
   dashboardLabel,
 }: HeroContentProps) {
-  const titleText = "منصة متخصصة في ملفات المعلمين والاختبارات والتحاضير";
+  const titleText = "كل ما يحتاجه المعلم والطالب في مكان واحد";
   
   const container = {
     hidden: { opacity: 0 },
@@ -87,7 +87,7 @@ export function HeroContent({
           transition={{ delay: 0.8, duration: 0.6 }}
           className="mx-auto max-w-3xl text-xl leading-9 text-zinc-600 font-medium md:text-base md:leading-8"
         >
-          مكتبة رقمية متكاملة تقدم أحدث الملفات التعليمية لجميع المراحل الدراسية وفق مناهج وزارة التعليم. منصة مصممة خصيصاً لتيسير عمل المعلمين، وتوفير بيئة تفاعلية داعمة لنجاح الطلاب والطالبات.
+          ملفات تعليمية، اختبارات، وتحاضير لجميع المراحل الدراسية
         </motion.p>
       </div>
 
